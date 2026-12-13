@@ -121,7 +121,11 @@ async def _preprocess(update: Update, context: ContextTypes.DEFAULT_TYPE) -> boo
 
     allowed_user_ids: frozenset[int] = context.application.bot_data["allowed_user_ids"]
     dry_run: bool = context.application.bot_data["dry_run"]
-    if not dry_run and user_id not in allowed_user_ids and not (is_start_command or is_language_callback):
+    if (
+        not dry_run
+        and user_id not in allowed_user_ids
+        and not (is_start_command or is_language_callback)
+    ):
         lang = await get_lang(storage, user_id)
         await _send_localized_message(update, context, lang, "access_denied")
         return False
