@@ -196,6 +196,7 @@ cp .env.example .env
 | --- | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Yes | — | Telegram bot token from BotFather |
 | `DOPRAX_API_KEY` | Yes, unless `DRY_RUN=1` | — | Doprax API key |
+| `TELEGRAM_ALLOWED_USER_IDS` | Yes, unless `DRY_RUN=1` | — | Comma-separated Telegram numeric user IDs allowed to access the Doprax account |
 | `DOPRAX_BASE_URL` | No | `https://www.doprax.com` | Doprax API base URL |
 | `LOG_LEVEL` | No | `INFO` | Python logging level |
 | `DB_PATH` | No | `./data/bot.db` | SQLite database path |
@@ -206,6 +207,7 @@ Example:
 ```env
 TELEGRAM_BOT_TOKEN=123456:telegram-token
 DOPRAX_API_KEY=your-doprax-api-key
+TELEGRAM_ALLOWED_USER_IDS=123456789
 DOPRAX_BASE_URL=https://www.doprax.com
 LOG_LEVEL=INFO
 DB_PATH=./data/bot.db
@@ -438,7 +440,7 @@ python -m pytest
 
 ## DRY_RUN Mode
 
-`DRY_RUN=1` allows safe local operation without real Doprax API calls.
+`DRY_RUN=1` allows safe local operation without real Doprax API calls. In live mode, the bot fails closed unless `TELEGRAM_ALLOWED_USER_IDS` is configured. Only listed Telegram accounts can use the bot's Doprax features; `/start` and language selection remain available to other users.
 
 Useful for:
 
