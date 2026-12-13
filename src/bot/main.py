@@ -110,15 +110,6 @@ async def _preprocess(update: Update, context: ContextTypes.DEFAULT_TYPE) -> boo
 
     await storage.ensure_user(user_id)
 
-    expired = await reset_if_timed_out(
-        storage,
-        user_id,
-        deps.session_timeout_seconds,
-    )
-    if expired:
-        lang = await get_lang(storage, user_id)
-        await _send_localized_message(update, context, lang, "timeout_reset")
-
     is_start_command = bool(
         update.message and update.message.text and update.message.text.strip().startswith("/start")
     )
@@ -127,6 +118,22 @@ async def _preprocess(update: Update, context: ContextTypes.DEFAULT_TYPE) -> boo
         and update.callback_query.data
         and update.callback_query.data.startswith("LANG:")
     )
+
+    allowed_user_ids: frozenset[int] = context.application.bot_data["allowed_user_ids"]
+    dry_run: bool = context.application.bot_data["dry_run"]
+    if not dry_run and user_id not in allowed_user_ids and not (is_start_command or is_language_callback):
+        lang = await get_lang(storage, user_id)
+        await _send_localized_message(update, context, lang, "access_denied")
+        return False
+
+    expired = await reset_if_timed_out(
+        storage,
+        user_id,
+        deps.session_timeout_seconds,
+    )
+    if expired:
+        lang = await get_lang(storage, user_id)
+        await _send_localized_message(update, context, lang, "timeout_reset")
 
     if is_start_command or is_language_callback:
         return True
@@ -285,6 +292,7 @@ def build_app(cfg: Config) -> TelegramApplication:
     app.bot_data["doprax"] = doprax
     app.bot_data["version"] = _safe_version()
     app.bot_data["dry_run"] = cfg.dry_run
+    app.bot_data["allowed_user_ids"] = cfg.allowed_telegram_user_ids
     app.bot_data["db_path"] = cfg.db_path
 
     app.post_init = _post_init
@@ -342,7 +350,7 @@ def _register_handlers(app: TelegramApplication) -> None:
 
     app.add_handler(CommandHandler("health", _wrap(health_cmd, deps, doprax, dry_run)))
     app.add_handler(MessageHandler(TEXT_MESSAGE_FILTER, _wrap(_dispatch_text)))
-    app.add_handler(MessageHandler(filters.ALL, _unknown))
+    app.add_handler(MessageHandler(filters.ALL, _wrap(_unknown)))
     app.add_error_handler(_error_handler)
 
 
