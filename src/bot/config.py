@@ -67,7 +67,9 @@ def _parse_user_ids(value: str) -> frozenset[int]:
     for raw_id in value.split(","):
         candidate = raw_id.strip()
         if not candidate.isdecimal() or int(candidate) <= 0:
-            raise ValueError("TELEGRAM_ALLOWED_USER_IDS must be comma-separated positive Telegram user IDs")
+            raise ValueError(
+                "TELEGRAM_ALLOWED_USER_IDS must be comma-separated positive Telegram user IDs"
+            )
         user_ids.add(int(candidate))
 
     return frozenset(user_ids)
