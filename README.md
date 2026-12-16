@@ -52,6 +52,10 @@
   <a href="#security">Security</a>
 </p>
 
+<p align="center">
+  <a href="https://matinshahabadi.ir/projects/doprax-telegram-bot/"><img src="https://img.shields.io/badge/Portfolio-View%20project-0EA5E9?style=for-the-badge&amp;logo=googlechrome&amp;logoColor=white" alt="View project on Matin Shahabadi's portfolio"></a>
+</p>
+
 ## Overview
 
 **Doprax Telegram Bot** is a production-oriented Telegram bot for managing Doprax virtual machines through the Doprax VM API.
